@@ -1,0 +1,15 @@
+Flask
+requests
+pinecone-client
+sentence-transformers
+pytesseract
+pdf2image
+pillow
+pypdf
+
+# Hugging Face transformers for conversational model
+transformers
+# PyTorch backend required by transformers (may install CPU or CUDA wheel separately)
+torch
+
+gunicorn
