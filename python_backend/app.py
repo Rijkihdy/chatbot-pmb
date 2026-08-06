@@ -17,7 +17,7 @@ from pinecone import Pinecone, ServerlessSpec
 from pinecone.exceptions import NotFoundException
 
 from sentence_transformers import SentenceTransformer
-from together import Together
+from groq import Groq
 
 
 
@@ -28,7 +28,7 @@ CORS(app)
 load_dotenv()
 PINECONE_API_KEY     = os.getenv("PINECONE_API_KEY")
 PINECONE_ENVIRONMENT = os.getenv("PINECONE_ENVIRONMENT")  
-TOGETHER_API_KEY     = os.getenv("TOGETHER_API_KEY")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 print("DEBUG — Current working directory:", os.getcwd())
 print("DEBUG — raw PINECONE_ENVIRONMENT:", repr(os.getenv("PINECONE_ENVIRONMENT")))
@@ -69,7 +69,7 @@ index = pc.Index(index_name)
 # Inisialisasi model embedding & Together AI
 
 embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
-client = Together(api_key=TOGETHER_API_KEY)
+client = Groq(api_key=GROQ_API_KEY)
 
 # Daftar stopwords (untuk preprocessing teks)
 stop_words = set([
@@ -385,10 +385,15 @@ def get_chatbot_response(question: str) -> str:
     """
     prompt += "\nJawaban harus sederhana, tanpa penggunaan penomoran atau bold."
     response = client.chat.completions.create(
-        model="ServiceNow-AI/Apriel-1.5-15b-Thinker",
-        messages=[{"role": "system", "content": prompt}],
-        #max_tokens=3000,
-        temperature=0.7
+        model="llama-3.3-70b-versatile",
+        messages=[
+            {
+                "role": "system",
+                "content": prompt
+            }
+        ],
+        temperature=0.3,
+        max_tokens=512
     )
     return post_process_answer(response.choices[0].message.content)
 
@@ -412,4 +417,9 @@ def route_query():
 # Jalankan Flask
 
 if __name__ == "__main__":
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=True,
+        use_reloader=False
+    )
